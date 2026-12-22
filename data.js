@@ -1,0 +1,1 @@
+window.LW={"text":{},"img":{},"href":{},"posts":[]};
