@@ -1,1 +1,1 @@
-window.LW={"text":{},"img":{},"href":{},"posts":[{"id":"11454e71-bc1f-434e-9a9a-26009187ebff","type":"visa","title":"Today visa succes","text":"","date":"2026-12-22","image":"images/5c4ed044-08d4-4fc2-9eab-a48a369c3e63.jpg"}],"intake":[{"name":"February 2028","start":"2026-10-01","end":"2026-12-31","note":""}]};
+window.LW={"text":{},"img":{},"href":{},"posts":[],"intake":[{"name":"February 2028","start":"2026-10-01","end":"2026-12-31","note":""}]};
