@@ -1,1 +1,1 @@
-window.LW={"text":{},"img":{},"href":{},"posts":[],"intake":[]};
+window.LW={"text":{},"img":{},"href":{},"posts":[{"id":"d95bfcdf-2e68-4623-a622-05a46c1c656f","type":"success","title":"Our students","text":"","date":"2026-12-22","image":"images/22259425-d08a-4ebd-b8b1-a6c1c3f2eac3.jpg"}],"intake":[]};
