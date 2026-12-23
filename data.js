@@ -1,1 +1,1 @@
-window.LW={"text":{},"img":{},"href":{},"posts":[{"id":"7d9e9b37-9116-4483-a8eb-eb0db7f7cadf","type":"pcc","title":"23 December ajke dhl hoye geche 17th slot Bangladesh theke","text":"We will legalize the documents on 30th december and later it will submit to respective universities.","date":"2026-12-23","image":"images/7a7c64a7-0d0b-4435-8687-bc526bedf35e.jpg"}],"intake":[]};
+window.LW={"text":{},"img":{},"href":{},"posts":[],"intake":[]};
