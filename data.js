@@ -1,1 +1,1 @@
-window.LW={"text":{},"img":{},"href":{},"posts":[],"intake":[{"name":"February 2028","start":"2027-01-01","end":"2027-05-31","note":"Follow Labib’s Worldview"}]};
+window.LW={"text":{},"img":{},"href":{},"posts":[{"id":"ee975bd0-d2c5-4bd6-869b-609026a9d96d","type":"info","title":"Offer letter Succes","text":"Shaown got offer from vbc 31 december","date":"2026-12-23","image":"images/2bf483b8-506b-4251-b257-c5c2f3a75d17.jpg"}],"intake":[{"name":"February 2028","start":"2027-01-01","end":"2027-05-31","note":"Follow Labib’s Worldview"}]};
