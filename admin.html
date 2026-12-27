@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin panel</title>
+<style>body{margin:0;padding:14px;font-family:system-ui,sans-serif;background:#f4f3ef;color:#0f1626}section,form{max-width:600px;margin:0 auto 14px;padding:16px;background:#fff;border-radius:16px}input,select,textarea,button{box-sizing:border-box;width:100%;margin:5px 0;padding:11px;border:1px solid #ccd2de;border-radius:10px;font:inherit;font-size:16px}button{background:#0f1626;color:#fff;cursor:pointer}button:disabled{opacity:.5}label{display:block;font-size:14px}ul{padding:0;list-style:none}li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #eee}li button{width:auto;background:#c8102e}.in{border:1px solid #dde1ea;border-radius:12px;padding:10px;margin:8px 0}#msg{position:sticky;bottom:8px;max-width:600px;margin:auto;text-align:center;background:#fff;border-radius:10px}#msg:not(:empty){padding:10px}</style></head><body>
+<form id="login"><h2>Admin login</h2><input id="email" type="email" placeholder="Email" autocomplete="username" required><input id="pass" type="password" placeholder="Password" autocomplete="current-password" required><button>Login</button></form>
+<div id="app" hidden>
+<section><h2>ভিসা অ্যাপ্রুভড সংখ্যা</h2><input id="count" type="number" min="1" placeholder="131"><button id="csave">সংখ্যা Live করুন</button><button id="cdel">মুছুন (আবার 131 হবে)</button></section>
+<section><h2>Daily update</h2><select id="type"><option value="success">Visa success</option><option value="pccsuccess">PCC success</option><option value="visa">Visa update</option><option value="pcc">PCC update</option><option value="info">অন্যান্য তথ্য</option></select><input id="title" placeholder="শিরোনাম"><textarea id="text" rows="3" placeholder="বিস্তারিত"></textarea><input id="photo" type="file" accept="image/*"><button id="add">যোগ করে Live করুন</button><ul id="list"></ul></section>
+<section><h2>Intake update</h2><div id="intakes"></div><button id="more">+ নতুন intake</button><button id="save">Intake Live করুন</button></section>
+</div><p id="msg" role="status"></p>
+<script>
+const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t;let login;
+try{localStorage.removeItem('lw_vault')}catch{}
+async function call(action,extra){document.querySelectorAll('button').forEach(b=>b.disabled=true);say('অপেক্ষা করুন…');
+try{const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...login,action,...extra})});
+const d=await r.json().catch(()=>({error:'Server পাওয়া যায়নি। functions/api.js upload হয়েছে কিনা দেখুন।'}));if(!r.ok||d.error)throw new Error(d.error);
+list(d.posts);$('count').value=d.count||'';if(action!=='add'&&action!=='delete'&&action!=='count')intakes(d.intake);if(action==='load')window.loadSvc(d.svc);say(action==='load'?'':'হয়ে গেছে ✓ ১-২ মিনিট পরে website refresh করুন।');return true}
+catch(e){say(e.message);return false}finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+function list(posts){$('list').textContent='';posts.forEach(p=>{const li=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');s.textContent=p.date+' · '+p.title;b.textContent='Delete';b.onclick=()=>{if(confirm('মুছে ফেলবেন?'))call('delete',{id:p.id})};li.append(s,b);$('list').append(li)})}
+function row(v={}){const d=document.createElement('div');d.className='in';d.innerHTML='<input data-k="name" placeholder="Intake (যেমন: September 2027)"><label>Apply শুরু<input data-k="start" type="date"></label><label>Apply শেষ<input data-k="end" type="date"></label><input data-k="note" placeholder="কখন/কীভাবে apply করবে (ঐচ্ছিক)"><button type="button">এই intake মুছুন</button>';d.querySelectorAll('[data-k]').forEach(i=>i.value=v[i.dataset.k]||'');d.querySelector('button').onclick=()=>{d.remove();say('মুছতে “Intake Live করুন” চাপুন।')};$('intakes').append(d)}
+function intakes(a){$('intakes').textContent='';a.forEach(row)}
+const shrink=async f=>{const i=await createImageBitmap(f),k=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)};
+$('login').onsubmit=async e=>{e.preventDefault();login={email:$('email').value,password:$('pass').value};if(await call('load')){$('login').hidden=true;$('app').hidden=false;$('pass').value=''}};
+$('add').onclick=async()=>{if(!$('title').value.trim())return say('শিরোনাম দিন');let image='';const f=$('photo').files[0];try{if(f)image=await shrink(f)}catch{return say('এই ছবিটা খোলা যাচ্ছে না, অন্য ছবি দিন')}
+if(await call('add',{post:{type:$('type').value,title:$('title').value,text:$('text').value,image}}))$('title').value=$('text').value=$('photo').value=''};
+$('csave').onclick=()=>{if(!/^[1-9]\d{0,5}$/.test($('count').value))return say('সঠিক সংখ্যা দিন');call('count',{count:$('count').value})};
+$('cdel').onclick=()=>{if(confirm('মুছে ফেলবেন?'))call('count',{count:''})};
+$('more').onclick=()=>row();
+$('save').onclick=()=>call('intake',{intake:[...$('intakes').children].map(d=>Object.fromEntries([...d.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.value])))});
+</script><script>(()=>{let D,tpl;const sec=document.createElement('section');$('app').prepend(sec);
+const el=(t,p={})=>Object.assign(document.createElement(t),p),blank=v=>Array.isArray(v)?[]:v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,blank(x)])):typeof v==='number'?0:'';
+const L={pcc:'PCC',intakes:'স্টুডেন্ট ভিসা (intake)',nextSlot:'পরের স্লট',lastSubmit:'জমার শেষ তারিখ',note:'নোট',slots:'স্লট',bdDhl:'বাংলাদেশ থেকে DHL',legalised:'Poland legalisation',docs:'মোট ডকুমেন্ট',name:'নাম',status:'অবস্থা (Running / Intake closed)',colleges:'কলেজ / ইউনিভার্সিটি',applicant:'আবেদনকারী',offer:'অফার লেটার',visa:'ভিসা',info:'বিস্তারিত তথ্য',photo:'ছবি',letters:'অফার লেটারের ছবি (নাম ও জন্মতারিখ ঢেকে দিন)',visaPhotos:'ভিসা সাকসেস ছবি'};
+const shrink=async f=>{const i=await createImageBitmap(f),k=Math.min(1,900/Math.max(i.width,i.height)),c=el('canvas',{width:i.width*k,height:i.height*k}),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75)};
+const api=async b=>{const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...login,...b})}),d=await r.json().catch(()=>({error:'Server পাওয়া যায়নি'}));if(!r.ok||d.error)throw new Error(d.error);return d};
+function field(o,k,key){const v=o[k],del=()=>el('button',{type:'button',textContent:'মুছুন',onclick:()=>{if(confirm('মুছে ফেলবেন?')){o.splice(k,1);draw()}}});
+if(v&&typeof v==='object'){const d=el('details',{className:'in'});d.append(el('summary',{textContent:v.name||(key==='slots'&&!Array.isArray(v)?'স্লট '+(+k+1):L[k]||k)}));
+Object.keys(v).forEach(j=>d.append(field(v,j,Array.isArray(v)?key:j)));
+if(Array.isArray(v))d.append(el('button',{type:'button',textContent:'+ যোগ করুন',onclick:()=>{v.push(blank(tpl[key]));draw()}}));
+if(Array.isArray(o))d.append(del());return d}
+const photo=key==='photo'||key==='letters',l=el('label',{textContent:L[key]||key}),i=el(key==='info'?'textarea':'input');
+if(photo){i.type='file';i.accept='image/*';if(v)l.append(el('img',{src:v,width:90,alt:'নতুন ছবি, Live হওয়ার পর দেখা যাবে'}))}else{if(key!=='info')i.type=typeof v==='number'?'number':/bdDhl|legalised|lastSubmit/.test(key)?'date':'text';i.value=v}
+i.onchange=async()=>{try{o[k]=photo?await shrink(i.files[0]):typeof v==='number'?+i.value:i.value;if(photo)draw()}catch{say('এই ছবিটা খোলা যাচ্ছে না')}};l.append(i);
+if(Array.isArray(o))l.append(del());return l}
+async function live(b){b.disabled=true;try{const all=[];(function walk(o){Object.keys(o).forEach(k=>{const v=o[k];if(v&&typeof v==='object')walk(v);else if(String(v).startsWith('data:image'))all.push([o,k])})})(D);
+for(const[n,[o,k]]of all.entries()){say('ছবি upload হচ্ছে '+(n+1)+'/'+all.length);o[k]=(await api({action:'image',image:o[k]})).path}
+say('Save হচ্ছে…');await api({action:'service',svc:D});draw();say('হয়ে গেছে ✓ ১-২ মিনিট পরে website refresh করুন।')}catch(e){say(e.message)}b.disabled=false}
+function draw(){const open=[...sec.querySelectorAll('details')].map(d=>d.open);sec.textContent='';const b=el('button',{type:'button',textContent:'Service Live করুন'});b.onclick=()=>live(b);sec.append(el('h2',{textContent:'Service section'}),field(D,'pcc','pcc'),field(D,'intakes','intakes'),b);sec.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i])}
+window.loadSvc=async svc=>{const t=await(await fetch('index.html',{cache:'no-store'})).text(),m=t.match(/<script id="lw-svc-data">window\.LWS=([\s\S]*?);<\/script>/),base=m&&JSON.parse(m[1]);D=svc||base;if(!D)return say('index.html-এ service data পাওয়া যায়নি');
+tpl={slots:{bdDhl:'',legalised:'',docs:0,note:''},intakes:{name:'',status:'Running',colleges:[],visaPhotos:[]},colleges:{name:'',applicant:0,offer:0,visa:0,info:'',photo:'',letters:[]},visaPhotos:{name:'',photo:''},letters:''};draw()}})();</script></body></html>
